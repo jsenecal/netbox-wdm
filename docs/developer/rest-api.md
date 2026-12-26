@@ -167,12 +167,16 @@ Reading the answer:
 - `has_channels: false` means the node or module owns no WDM channels, as
   with an amplifier. Wavelength paths are recorded by channel, so the
   empty lists then mean "cannot be determined", not "nothing is affected".
+- `has_channels: true` covers only the parts that own channels. If the same
+  chassis or carrier module also holds an amplifier module, or a device
+  bay holds a child device, nothing is reported for those.
 - Results are not paginated.
 
 The caller needs `netbox_wdm.view_wdmnode` for the node endpoint or
 `dcim.view_module` for the module endpoint. Paths and circuits the caller
-may not view are left out without notice, so give accounts used for
-impact analysis view permission on both.
+may not view are left out without notice, also from a circuit's
+`wavelength_paths`, so give accounts used for impact analysis view
+permission on both.
 
 The query lives in `netbox_wdm/impact.py`. It reads the persisted
 wavelength paths and runs no trace.
