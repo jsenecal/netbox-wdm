@@ -51,8 +51,7 @@ python manage.py collectstatic --no-input
 ```
 
 Restart NetBox. The plugin registers a top-level **WDM** menu with
-sub-items for Profiles, Channel Plans, Nodes, Line Ports, Channels,
-Wavelength Paths, and Circuits.
+sub-items for Profiles, Nodes, Wavelength Paths, and Circuits.
 
 ## Optional: load sample data
 
