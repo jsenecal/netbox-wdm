@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Module, port and port template dropdowns on the channel, line port, channel plan and line port plan forms only offer choices belonging to the selected WDM node, module or profile. (#74)
+
+### Fixed
+
+- Channels, line ports and apply-mapping reject a front or rear port that belongs to another device than the WDM node. (#74)
+
 ## [0.3.0] - 2026-10-27
 
 ### Added
