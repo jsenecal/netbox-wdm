@@ -34,8 +34,8 @@ menu = PluginMenu(
                 ),
                 PluginMenuItem(
                     link="plugins:netbox_wdm:wdmwavelengthpath_list",
-                    link_text="Channels",
-                    permissions=["netbox_wdm.view_wdmchannel"],
+                    link_text="Wavelength Paths",
+                    permissions=["netbox_wdm.view_wdmwavelengthpath"],
                 ),
                 PluginMenuItem(
                     link="plugins:netbox_wdm:wdmcircuit_list",

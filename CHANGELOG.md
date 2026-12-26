@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The WDM menu item that opens the wavelength path list is now labelled "Wavelength Paths" (was "Channels") and follows the wavelength path view permission; that list no longer shows Add and Import buttons that led to a 404. (#85)
+
 ## [0.3.0] - 2026-10-27
 
 ### Added
