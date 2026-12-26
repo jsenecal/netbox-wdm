@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - D3 7.9.0 now ships with the plugin and is served from its static files instead of being loaded from d3js.org, so the channel and circuit trace diagrams work without internet access and under a `script-src 'self'` Content-Security-Policy. Run `manage.py collectstatic` after upgrading. (#102)
 
+### Fixed
+
+- The WDM menu item that opens the wavelength path list is now labelled "Wavelength Paths" (was "Channels") and follows the wavelength path view permission; that list no longer shows Add and Import buttons that led to a 404. (#85)
+
 ## [0.3.0] - 2026-10-27
 
 ### Added
