@@ -7,8 +7,9 @@ pages.
 
 ## What you see
 
-The diagram is an SVG canvas with zoom and pan support, drawn by D3.js. For
-each path attached to the circuit:
+The diagram is an SVG canvas with zoom and pan support, drawn by D3.js. D3 ships
+with the plugin, so the diagram needs no internet access. For each path
+attached to the circuit:
 
 - **Devices** are NetBox-style boxes. WDM nodes get a teal header; patch
   panels and other intermediate devices get a purple header.
