@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `impact` REST endpoints for WDM nodes (`wdm-nodes/{id}/impact/`) and installed modules (`modules/{id}/impact/`), listing the wavelength paths and circuits affected if that equipment fails. ([#70](https://github.com/jsenecal/netbox-wdm/issues/70))
+
 ## [0.3.0] - 2026-10-27
 
 ### Added

@@ -99,6 +99,7 @@ Side-effecting operations live on the REST API:
 |-----------|---------------|
 | Apply channel-to-port mapping | `POST /api/plugins/wdm/wdm-nodes/{id}/apply-mapping/` |
 | Sync ports | `POST /api/plugins/wdm/wdm-nodes/{id}/sync-ports/` |
+| Failure impact | `GET /api/plugins/wdm/wdm-nodes/{id}/impact/`, `GET /api/plugins/wdm/modules/{id}/impact/` |
 | Channel trace | `GET /api/plugins/wdm/wdm-channels/{id}/trace/` |
 | Circuit stitch | `GET /api/plugins/wdm/wdm-circuits/{id}/stitch/` |
 
