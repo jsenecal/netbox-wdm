@@ -8,6 +8,13 @@ The WDM component library provides shared UI primitives for WDM visualization vi
 - CSS: `netbox_wdm/static/netbox_wdm/css/wdm-components.css`
 - TypeScript: `netbox_wdm/static/netbox_wdm/src/`
 - Built output: `netbox_wdm/static/netbox_wdm/dist/` (via `npm run build`)
+- Vendored D3: `netbox_wdm/static/netbox_wdm/vendor/d3/` (also via `npm run build`)
+
+D3 is served from the plugin's own static files, never from a CDN, so the
+pages work on a NetBox without internet access. The version is the exact `d3`
+pin in `package.json`; `vendor.cjs` copies `d3.min.js` and the license notices
+out of `node_modules`. To update D3, change the pin, run `npm install` and
+`npm run build`, and commit the refreshed `vendor/d3/` files with it.
 
 ---
 

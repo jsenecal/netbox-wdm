@@ -25,6 +25,8 @@ NetBox API endpoints.
 | `wdm-nodes/{id}/` | GET, PUT, PATCH, DELETE | Detail. |
 | `wdm-nodes/{id}/apply-mapping/` | POST | Atomic channel-to-port reassignment for ROADM nodes. |
 | `wdm-nodes/{id}/sync-ports/` | POST | Drift detection / repair (`?dry_run=true` by default). |
+| `wdm-nodes/{id}/impact/` | GET | Wavelength paths and circuits affected if the node fails. |
+| `modules/{id}/impact/` | GET | The same for one module. `{id}` is the `dcim.Module` ID. |
 | `wdm-line-ports/` | GET, POST | List/create line ports. |
 | `wdm-line-ports/{id}/` | GET, PUT, PATCH, DELETE | Detail. |
 | `wdm-channels/` | GET, POST | List/create channels. POST is rare; channels are auto-populated. |
@@ -128,6 +130,56 @@ already persisted, and refreshes `port_sync_valid` accordingly.
 
 The implementation calls into `netbox_wdm/port_sync.py`
 (`compute_sync_diff`, `apply_sync`).
+
+## Custom action: `impact` (node and module)
+
+```
+GET /api/plugins/wdm/wdm-nodes/{id}/impact/
+GET /api/plugins/wdm/modules/{id}/impact/
+```
+
+Answers "what is affected if this equipment fails". The node endpoint
+covers every channel on the device, whichever module it sits on. The
+module endpoint takes the ID of the NetBox module (`dcim.Module`) and
+covers that module plus any module installed inside it.
+
+```json
+{
+  "has_channels": true,
+  "wavelength_paths": [
+    {"id": 17, "url": "...", "display": "WavelengthPath 17 (1550.12nm)",
+     "wavelength_nm": 1550.12, "is_complete": true, "is_active": true}
+  ],
+  "circuits": [
+    {"id": 7, "url": "...", "display": "MTL-TOR-100G-01", "name": "MTL-TOR-100G-01",
+     "status": "active", "wavelength_paths": [17, 18]}
+  ]
+}
+```
+
+Reading the answer:
+
+- Paths and circuits are listed whatever their state. Use `is_active`,
+  `is_complete` and `status` to narrow them down.
+- A circuit's `wavelength_paths` lists all of its paths, not only the
+  affected ones. A circuit with a path that is missing from the top-level
+  `wavelength_paths` list still has a path that avoids this equipment.
+- `has_channels: false` means the node or module owns no WDM channels, as
+  with an amplifier. Wavelength paths are recorded by channel, so the
+  empty lists then mean "cannot be determined", not "nothing is affected".
+- `has_channels: true` covers only the parts that own channels. If the same
+  chassis or carrier module also holds an amplifier module, or a device
+  bay holds a child device, nothing is reported for those.
+- Results are not paginated.
+
+The caller needs `netbox_wdm.view_wdmnode` for the node endpoint or
+`dcim.view_module` for the module endpoint. Paths and circuits the caller
+may not view are left out without notice, also from a circuit's
+`wavelength_paths`, so give accounts used for impact analysis view
+permission on both.
+
+The query lives in `netbox_wdm/impact.py`. It reads the persisted
+wavelength paths and runs no trace.
 
 ## Custom action: `trace` (channel)
 
@@ -235,7 +287,7 @@ Object changes are journaled under NetBox's normal audit log.
 ## Relationship to the GraphQL API
 
 The REST API is the **only** transport for the custom actions
-(`apply-mapping`, `sync-ports`, `trace`, `stitch`). The
+(`apply-mapping`, `sync-ports`, `impact`, `trace`, `stitch`). The
 [GraphQL API](graphql.md) covers read-only queries against the same
 models and is the right tool for nested fetches; for mutations and
 side-effecting actions, use REST.
@@ -250,3 +302,4 @@ side-effecting actions, use REST.
 | Filtersets (shared with the UI) | `netbox_wdm/filters.py` |
 | Trace dataclasses | `netbox_wdm/dataclasses.py` |
 | Port sync | `netbox_wdm/port_sync.py` |
+| Failure impact | `netbox_wdm/impact.py` |

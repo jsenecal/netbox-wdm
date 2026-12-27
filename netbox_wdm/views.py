@@ -8,7 +8,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Q
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from netbox.object_actions import BulkDelete, DeleteObject, EditObject
+from netbox.object_actions import BulkDelete, BulkExport, DeleteObject, EditObject
 from netbox.views import generic
 from utilities.views import ViewTab, register_model_view
 
@@ -438,6 +438,8 @@ class WdmLinePortDeleteView(generic.ObjectDeleteView):
 class WdmWavelengthPathListView(generic.ObjectListView):
     queryset = WdmWavelengthPath.objects.all()
     table = WdmWavelengthPathTable
+    # Paths are discovered by tracing and have no add, import or bulk routes.
+    actions = (BulkExport,)
 
 
 # ---- WdmChannel ----

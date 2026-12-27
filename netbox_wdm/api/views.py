@@ -3,10 +3,11 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
-from dcim.models import FrontPort, PortMapping, RearPort
+from dcim.models import FrontPort, Module, PortMapping, RearPort
 from django.db import transaction
 from django.db.models import Q
-from netbox.api.viewsets import NetBoxModelViewSet
+from drf_spectacular.utils import extend_schema
+from netbox.api.viewsets import BaseViewSet, NetBoxModelViewSet
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -23,6 +24,7 @@ from ..filters import (
     WdmProfileFilterSet,
     WdmWavelengthPathFilterSet,
 )
+from ..impact import channel_impact, channels_in_module
 from ..models import (
     WdmChannel,
     WdmChannelPlan,
@@ -37,6 +39,7 @@ from .serializers import (
     WdmChannelPlanSerializer,
     WdmChannelSerializer,
     WdmCircuitSerializer,
+    WdmImpactSerializer,
     WdmLinePortPlanSerializer,
     WdmLinePortSerializer,
     WdmNodeSerializer,
@@ -262,6 +265,33 @@ class WdmNodeViewSet(NetBoxModelViewSet):
 
         node.refresh_from_db()
         return Response({"port_sync_valid": node.port_sync_valid, "dry_run": False, **result})
+
+    @extend_schema(responses=WdmImpactSerializer)
+    @action(detail=True, methods=["get"], url_path="impact")
+    def impact(self, request: Any, pk: int | None = None) -> Response:
+        """Return the wavelength paths and circuits affected if this node fails."""
+        node = self.get_object()
+        impact = channel_impact(node.channels.all(), request.user)
+        return Response(WdmImpactSerializer(impact, context={"request": request}).data)
+
+
+class ModuleImpactViewSet(BaseViewSet):
+    """Impact of a module failure. The ID is that of the NetBox module, not of a plugin object."""
+
+    queryset = Module.objects.select_related("module_bay")
+    serializer_class = WdmImpactSerializer
+
+    def get_queryset(self) -> Any:
+        """Skip NetBox's per-field prefetching, which needs a model serializer of the queryset's model."""
+        return self.queryset.all()
+
+    @extend_schema(responses=WdmImpactSerializer)
+    @action(detail=True, methods=["get"], url_path="impact")
+    def impact(self, request: Any, pk: int | None = None) -> Response:
+        """Return the wavelength paths and circuits affected if this module fails."""
+        module = self.get_object()
+        impact = channel_impact(channels_in_module(module), request.user)
+        return Response(WdmImpactSerializer(impact, context={"request": request}).data)
 
 
 class WdmLinePortViewSet(NetBoxModelViewSet):

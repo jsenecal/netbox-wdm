@@ -95,6 +95,13 @@ wavelength paths traverse this cable. This works both for client patch
 cables (terminated on FrontPorts) and for trunk cables (terminated on
 RearPorts of WdmLinePorts).
 
+## Failure impact
+
+To list the wavelength paths and circuits that go down with a WDM node or
+with a single module, query the
+[`impact` REST endpoints](../developer/rest-api.md#custom-action-impact-node-and-module).
+There is no page for this in the web interface.
+
 ## See also
 
 - [Circuit Trace Visualisation](circuit-trace.md) for the interactive flow

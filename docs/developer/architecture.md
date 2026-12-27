@@ -75,8 +75,9 @@ The package layout follows the standard NetBox plugin structure:
 | `netbox_wdm/signals.py` | post_save / post_delete handlers that trigger path rebuilds and port-sync rechecks |
 | `netbox_wdm/trace.py` | Wavelength path discovery (`trace_wavelength_path`, `rebuild_wavelength_paths_for_node`) |
 | `netbox_wdm/port_sync.py` | Drift detection (`compute_*_port_hash`, `compute_sync_diff`, `apply_sync`) |
+| `netbox_wdm/impact.py` | Wavelength paths and circuits affected by a node or module failure |
 | `netbox_wdm/views.py` | All NetBox `generic.ObjectView` subclasses, including `WdmNodeWavelengthEditorView` and the trace tab views |
-| `netbox_wdm/api/` | DRF serializers, viewsets, router; custom `apply-mapping`, `sync-ports`, `trace`, `stitch` actions |
+| `netbox_wdm/api/` | DRF serializers, viewsets, router; custom `apply-mapping`, `sync-ports`, `impact`, `trace`, `stitch` actions |
 | `netbox_wdm/graphql/` | strawberry-django types, filters, and schema |
 | `netbox_wdm/template_content.py` | `PluginTemplateExtension` for Device and Cable detail pages |
 | `netbox_wdm/navigation.py` | The `WDM` plugin menu |

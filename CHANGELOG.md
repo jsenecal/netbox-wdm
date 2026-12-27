@@ -7,13 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `impact` REST endpoints for WDM nodes (`wdm-nodes/{id}/impact/`) and installed modules (`modules/{id}/impact/`), listing the wavelength paths and circuits affected if that equipment fails. ([#70](https://github.com/jsenecal/netbox-wdm/issues/70))
+
 ### Changed
 
 - Module, port and port template dropdowns on the channel, line port, channel plan and line port plan forms only offer choices belonging to the selected WDM node, module or profile. (#74)
+- D3 7.9.0 now ships with the plugin and is served from its static files instead of being loaded from d3js.org, so the channel and circuit trace diagrams work without internet access and under a `script-src 'self'` Content-Security-Policy. Run `manage.py collectstatic` after upgrading. (#102)
 
 ### Fixed
 
 - Channels, line ports and apply-mapping reject a front or rear port that belongs to another device than the WDM node. (#74)
+- The WDM menu item that opens the wavelength path list is now labelled "Wavelength Paths" (was "Channels") and follows the wavelength path view permission; that list no longer shows Add and Import buttons that led to a 404. (#85)
 
 ## [0.3.0] - 2026-10-27
 
