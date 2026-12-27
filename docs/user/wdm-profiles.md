@@ -47,6 +47,9 @@ template entry for one ITU channel, with these fields:
 Database constraints prevent the same DeviceType from re-using a wavelength,
 grid position, or front port template across multiple channel plans.
 
+The template dropdowns on the channel plan and line port plan edit forms list
+only the port templates of the profile's device type or module type.
+
 ## Creating a profile
 
 The values you fill in describe what the hardware actually is, so the

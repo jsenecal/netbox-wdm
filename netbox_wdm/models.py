@@ -344,8 +344,11 @@ class WdmNode(NetBoxModel):
 
             for fp_pk, kind in ((ports.get("mux"), "MUX"), (ports.get("demux"), "DEMUX")):
                 if fp_pk is not None and ch is not None:
-                    fp_module_id = FrontPort.objects.filter(pk=fp_pk).values_list("module_id", flat=True).first()
-                    if fp_module_id != ch.module_id:
+                    owner = FrontPort.objects.filter(pk=fp_pk).values_list("device_id", "module_id").first()
+                    fp_device_id, fp_module_id = owner or (self.device_id, None)
+                    if fp_device_id != self.device_id:
+                        errors.append(f"{kind} FrontPort pk={fp_pk} does not belong to the node's device.")
+                    elif fp_module_id != ch.module_id:
                         errors.append(f"{kind} FrontPort pk={fp_pk} does not belong to channel {label}'s module.")
 
             mux_fp_pk = ports.get("mux")
@@ -556,8 +559,11 @@ class WdmLinePort(NetBoxModel):
         self._check_fixed_fields()
         if self.module_id and self.module.device_id != self.wdm_node.device_id:
             raise ValidationError({"module": _("Module belongs to a different device than the WDM node.")})
-        if self.rear_port_id and self.rear_port.module_id != self.module_id:
-            raise ValidationError({"rear_port": _("Rear port does not belong to the line port's module.")})
+        if self.rear_port_id:
+            if self.wdm_node_id and self.rear_port.device_id != self.wdm_node.device_id:
+                raise ValidationError({"rear_port": _("Rear port belongs to a different device than the WDM node.")})
+            if self.rear_port.module_id != self.module_id:
+                raise ValidationError({"rear_port": _("Rear port does not belong to the line port's module.")})
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         """Enforce fixed node constraints at save time.
@@ -719,7 +725,11 @@ class WdmChannel(NetBoxModel):
             raise ValidationError(_("Channels without a module require the node's grid to be set."))
         for field in ("mux_front_port", "demux_front_port"):
             fp = getattr(self, field)
-            if fp is not None and fp.module_id != self.module_id:
+            if fp is None:
+                continue
+            if self.wdm_node_id and fp.device_id != self.wdm_node.device_id:
+                raise ValidationError({field: _("Front port belongs to a different device than the WDM node.")})
+            if fp.module_id != self.module_id:
                 raise ValidationError({field: _("Front port does not belong to the channel's module.")})
 
     def save(self, *args: Any, **kwargs: Any) -> None:

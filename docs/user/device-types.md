@@ -245,6 +245,11 @@ same node from sharing a rear port or from having the same
 
 Patch panels do not need line ports.
 
+On the channel and line port forms, the **Module** dropdown lists the modules of
+the selected node's device, and the port dropdowns list the ports of the
+selected module, or the ports outside any module when none is selected. Ports
+must belong to the node's device; the REST API rejects any other port too.
+
 ## Common pitfalls
 
 - **`positions` too small on a RearPortTemplate.** If the trunk rear port

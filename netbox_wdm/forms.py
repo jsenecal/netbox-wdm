@@ -36,6 +36,72 @@ from .models import (
     WdmWavelengthPath,
 )
 
+# --- Dropdown scoping ---
+
+# Re-renders the form when a parent field changes, so dependent dropdowns are scoped again server-side.
+_RERENDER_ON_CHANGE = {"hx-get": ".", "hx-include": "#form_fields", "hx-target": "#form_fields"}
+
+
+def _selected_object(form: forms.Form, field_name: str) -> Any:
+    """The object currently chosen in a field (submitted or initial), or None."""
+    if form.is_bound:
+        value = form.data.get(form.add_prefix(field_name))
+    else:
+        value = form.initial.get(field_name)
+    try:
+        return form.fields[field_name].queryset.filter(pk=value).first()
+    except (TypeError, ValueError):
+        return None
+
+
+def _scope_field(field: forms.Field, **filters: Any) -> None:
+    """Apply the same filters to what a dropdown offers and to what the form accepts.
+
+    Keys must name both a model lookup and a filter of the model's REST API filterset.
+    """
+    field.queryset = field.queryset.filter(**filters)
+    # The API spells "has no value" as the string "null".
+    field.widget.add_query_params({key: "null" if value is None else value for key, value in filters.items()})
+
+
+class _NodeScopedFormMixin:
+    """Scope the module dropdown to the node's device, and port dropdowns to the module."""
+
+    port_fields: tuple[str, ...]
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        for field_name in ("wdm_node", "module"):
+            self.fields[field_name].widget.attrs.update(_RERENDER_ON_CHANGE)
+        node = _selected_object(self, "wdm_node")
+        if node is None:
+            return
+        _scope_field(self.fields["module"], device_id=node.device_id)
+        module = _selected_object(self, "module")
+        for field_name in self.port_fields:
+            # No module selected means the device's own ports, not every module's.
+            _scope_field(self.fields[field_name], device_id=node.device_id, module_id=module.pk if module else None)
+
+
+class _ProfileScopedFormMixin:
+    """Scope port template dropdowns to the device type or module type of the profile."""
+
+    template_fields: tuple[str, ...]
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["profile"].widget.attrs.update(_RERENDER_ON_CHANGE)
+        profile = _selected_object(self, "profile")
+        if profile is None:
+            return
+        if profile.device_type_id:
+            anchor = {"device_type_id": profile.device_type_id}
+        else:
+            anchor = {"module_type_id": profile.module_type_id}
+        for field_name in self.template_fields:
+            _scope_field(self.fields[field_name], **anchor)
+
+
 # --- WdmProfile ---
 
 
@@ -78,7 +144,9 @@ class WdmProfileImportForm(NetBoxModelImportForm):
 # --- WdmChannelPlan ---
 
 
-class WdmChannelPlanForm(NetBoxModelForm):
+class WdmChannelPlanForm(_ProfileScopedFormMixin, NetBoxModelForm):
+    template_fields = ("mux_front_port_template", "demux_front_port_template")
+
     profile = DynamicModelChoiceField(queryset=WdmProfile.objects.all(), label=_("Profile"))
     mux_front_port_template = DynamicModelChoiceField(
         queryset=FrontPortTemplate.objects.all(), required=False, label=_("MUX Front Port Template")
@@ -116,7 +184,9 @@ class WdmChannelPlanForm(NetBoxModelForm):
 # --- WdmLinePortPlan ---
 
 
-class WdmLinePortPlanForm(NetBoxModelForm):
+class WdmLinePortPlanForm(_ProfileScopedFormMixin, NetBoxModelForm):
+    template_fields = ("rear_port_template",)
+
     profile = DynamicModelChoiceField(queryset=WdmProfile.objects.all(), label=_("Profile"))
     rear_port_template = DynamicModelChoiceField(queryset=RearPortTemplate.objects.all(), label=_("Rear Port Template"))
 
@@ -170,7 +240,9 @@ class WdmNodeImportForm(NetBoxModelImportForm):
 # --- WdmLinePort ---
 
 
-class WdmLinePortForm(NetBoxModelForm):
+class WdmLinePortForm(_NodeScopedFormMixin, NetBoxModelForm):
+    port_fields = ("rear_port",)
+
     wdm_node = DynamicModelChoiceField(queryset=WdmNode.objects.all(), label=_("WDM Node"))
     module = DynamicModelChoiceField(queryset=Module.objects.all(), required=False, label=_("Module"))
     rear_port = DynamicModelChoiceField(queryset=RearPort.objects.all(), label=_("Rear Port"))
@@ -186,10 +258,6 @@ class WdmLinePortForm(NetBoxModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        # Only scoped when editing: the node isn't known client-side on the add form,
-        # so an unscoped queryset there relies on model clean() as the backstop.
-        if self.instance.pk and self.instance.wdm_node_id:
-            self.fields["module"].queryset = Module.objects.filter(device=self.instance.wdm_node.device)
         if self.instance.pk and self.instance.is_fixed:
             for field_name in WdmLinePort.FIXED_FIELDS:
                 if field_name in self.fields:
@@ -199,7 +267,9 @@ class WdmLinePortForm(NetBoxModelForm):
 # --- WdmChannel ---
 
 
-class WdmChannelForm(NetBoxModelForm):
+class WdmChannelForm(_NodeScopedFormMixin, NetBoxModelForm):
+    port_fields = ("mux_front_port", "demux_front_port")
+
     wdm_node = DynamicModelChoiceField(queryset=WdmNode.objects.all(), label=_("WDM Node"))
     module = DynamicModelChoiceField(queryset=Module.objects.all(), required=False, label=_("Module"))
     mux_front_port = DynamicModelChoiceField(
@@ -234,10 +304,6 @@ class WdmChannelForm(NetBoxModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        # Only scoped when editing: the node isn't known client-side on the add form,
-        # so an unscoped queryset there relies on model clean() as the backstop.
-        if self.instance.pk and self.instance.wdm_node_id:
-            self.fields["module"].queryset = Module.objects.filter(device=self.instance.wdm_node.device)
         if self.instance.pk and self.instance.is_fixed:
             for field_name in ("mux_front_port", "demux_front_port"):
                 if field_name in self.fields:
