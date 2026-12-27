@@ -28,7 +28,7 @@ Manages ITU channel plans, channel-to-port assignments, trunk port identificatio
 - **Wavelength services** -- end-to-end service tracking with sequenced channel assignments and PROTECT guards.
 - **Circuit trace visualization** -- interactive horizontal flow diagram on `WdmCircuit` detail pages.
 - **Full CRUD stack** -- list, detail, edit, delete, bulk import/edit/delete views for all models.
-- **REST API** -- CRUD endpoints plus `apply-mapping` (atomic ROADM editor) and `stitch` (wavelength path).
+- **REST API** -- CRUD endpoints plus `apply-mapping` (atomic ROADM editor), `stitch` (wavelength path), and `impact` (paths and circuits affected by a node or module failure).
 - **GraphQL** -- strawberry-django types, filters, and schema for all models.
 - **Sample data** -- management command with realistic WDM topologies, patch panels, and end-to-end cabling.
 

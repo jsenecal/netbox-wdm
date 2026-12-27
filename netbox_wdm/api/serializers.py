@@ -182,3 +182,11 @@ class WdmCircuitSerializer(NetBoxModelSerializer):
             "last_updated",
         )
         brief_fields = ("id", "url", "display", "name", "status", "wavelength_paths")
+
+
+class WdmImpactSerializer(serializers.Serializer):
+    """What a node or module failure affects; built from ``impact.channel_impact``."""
+
+    has_channels = serializers.BooleanField(read_only=True)
+    wavelength_paths = WdmWavelengthPathSerializer(nested=True, many=True, read_only=True)
+    circuits = WdmCircuitSerializer(nested=True, many=True, read_only=True)

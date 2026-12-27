@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `impact` REST endpoints for WDM nodes (`wdm-nodes/{id}/impact/`) and installed modules (`modules/{id}/impact/`), listing the wavelength paths and circuits affected if that equipment fails. ([#70](https://github.com/jsenecal/netbox-wdm/issues/70))
+
 ### Changed
 
 - D3 7.9.0 now ships with the plugin and is served from its static files instead of being loaded from d3js.org, so the channel and circuit trace diagrams work without internet access and under a `script-src 'self'` Content-Security-Policy. Run `manage.py collectstatic` after upgrading. (#102)
